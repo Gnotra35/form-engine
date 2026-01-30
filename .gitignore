@@ -1,0 +1,41 @@
+# Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Dependencies
+node_modules/
+vendor/
+
+# Build Artifacts (Frontend)
+dist/
+build/
+.output/
+.next/
+*.log
+tsoa_log.txt
+
+# Build Artifacts (Backend)
+backend/server
+backend/main
+server
+IdentifyFlowBackend.exe
+__debug_bin
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker / Infrastructure
+postgres_data/
+minio_data/
+uploads/
+tmp/
+coverage/
+
+# IDEs
+.vscode/
+.idea/
+*.swp

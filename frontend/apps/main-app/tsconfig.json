@@ -1,0 +1,56 @@
+{
+    "include": [
+        "**/*.ts",
+        "**/*.tsx",
+        "**/.server/**/*.ts",
+        "**/.server/**/*.tsx",
+        "**/.client/**/*.ts",
+        "**/.client/**/*.tsx"
+    ],
+    "compilerOptions": {
+        "lib": [
+            "DOM",
+            "DOM.Iterable",
+            "ES2022"
+        ],
+        "types": [
+            "@react-router/node",
+            "vite/client",
+            "node"
+        ],
+        "skipLibCheck": true,
+        "isolatedModules": true,
+        "esModuleInterop": true,
+        "jsx": "react-jsx",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "resolveJsonModule": true,
+        "target": "ES2022",
+        "strict": true,
+        "allowJs": true,
+        "forceConsistentCasingInFileNames": true,
+        "baseUrl": ".",
+        "paths": {
+            "~/*": [
+                "./app/*"
+            ],
+            "@identity-flow/design-system": [
+                "../../packages/design-system/src/index.ts"
+            ],
+            "@identity-flow/design-system/*": [
+                "../../packages/design-system/src/*"
+            ],
+            "@identity-flow/ui-components": [
+                "../../packages/ui-components/src/index.ts"
+            ],
+            "@identity-flow/ui-components/*": [
+                "../../packages/ui-components/src/*"
+            ]
+        },
+        "noEmit": true,
+        "rootDirs": [
+            ".",
+            "./.react-router/types"
+        ]
+    }
+}

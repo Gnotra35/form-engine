@@ -1,0 +1,92 @@
+services:
+  # --- Database Service ---
+  db:
+    image: postgres:16-alpine
+    container_name: identity-flow-db
+    restart: always
+    env_file: .env
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "${DB_PORT}:5432" # Exposed for local management. Remove for production security.
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - identity-flow-net
+
+  # --- Backend Service (Go) ---
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: identity-flow-backend
+    restart: always
+    env_file: .env
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - PORT=8080
+      - FRONTEND_URL=http://localhost:5173
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY}
+      - MINIO_BUCKET_PRODUCTS=${MINIO_BUCKET_PRODUCTS}
+      - MINIO_BUCKET_FORMS=${MINIO_BUCKET_FORMS}
+      - MINIO_BUCKET_EXCHANGE=${MINIO_BUCKET_EXCHANGE}
+      - MINIO_PUBLIC_URL=http://localhost:9000
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    networks:
+      - identity-flow-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: identity-flow-frontend
+    restart: always
+    environment:
+      - VITE_API_URL=http://localhost:8080
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - identity-flow-net
+
+  # --- MinIO Service ---
+  minio:
+    image: minio/minio
+    container_name: identity-flow-minio
+    restart: always
+    env_file: .env
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_API_CORS_ALLOW_ORIGIN: "*"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - identity-flow-net
+
+networks:
+  identity-flow-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  minio_data:
