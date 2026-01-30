@@ -15,7 +15,7 @@ type VendorProfile struct {
 	CompanyName string    `gorm:"type:varchar(255);not null" json:"company_name"`
 	FirstName   string    `gorm:"type:varchar(100);not null" json:"first_name"`
 	LastName    string    `gorm:"type:varchar(100);not null" json:"last_name"`
-	Phone       string    `gorm:"type:varchar(20)" json:"phone"`
+	Phone       string    `gorm:"type:varchar(20);uniqueIndex" json:"phone"`
 	Address       string    `gorm:"type:text" json:"address"`
 	PricingSlabID *uuid.UUID `gorm:"type:uuid" json:"pricingSlabId"`
 	PricingSlab   *PricingSlab `gorm:"foreignKey:PricingSlabID" json:"pricingSlab"`

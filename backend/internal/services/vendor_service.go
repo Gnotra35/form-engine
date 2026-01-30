@@ -36,6 +36,14 @@ func (s *VendorService) CreateVendor(email, companyName, firstName, lastName, ph
 		return nil, err
 	}
 
+	// Check for duplicate phone number if provided
+	if phone != "" {
+		var existingProfile domain.VendorProfile
+		if err := s.Repo.DB.Where("phone = ?", phone).First(&existingProfile).Error; err == nil {
+			return nil, errors.New("phone number already registered. Please use a different number")
+		}
+	}
+
 	var user domain.User
 	var profile domain.VendorProfile
 	err = s.Repo.DB.Transaction(func(tx *gorm.DB) error {
@@ -224,6 +232,14 @@ func (s *VendorService) RegisterVendorFromInvitation(token, companyName, firstNa
 	hashedPassword, err := auth.HashPassword(rawPassword)
 	if err != nil {
 		return nil, err
+	}
+
+	// Check for duplicate phone number if provided
+	if phone != "" {
+		var existingProfile domain.VendorProfile
+		if err := s.Repo.DB.Where("phone = ?", phone).First(&existingProfile).Error; err == nil {
+			return nil, errors.New("phone number already registered. Please use a different number")
+		}
 	}
 
 	var user domain.User

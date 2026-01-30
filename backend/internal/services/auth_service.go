@@ -75,6 +75,24 @@ func (s *AuthService) LoginUser(email, password string, ip, userAgent string) (*
 		return nil, nil, fmt.Errorf("failed to generate tokens: %w", err)
 	}
 
+	// Enforce session limit (max 5 concurrent sessions per user)
+	var sessionCount int64
+	s.Repo.DB.Model(&domain.UserSession{}).
+		Where("user_id = ? AND is_revoked = false", user.ID).
+		Count(&sessionCount)
+
+	if sessionCount >= 5 {
+		// Delete oldest session to make room
+		var oldestSession domain.UserSession
+		if err := s.Repo.DB.Where("user_id = ? AND is_revoked = false", user.ID).
+			Order("created_at ASC").
+			First(&oldestSession).Error; err == nil {
+			oldestSession.IsRevoked = true
+			s.Repo.DB.Save(&oldestSession)
+			log.Printf("[INFO] Session limit reached for user %s. Revoked oldest session.", user.ID)
+		}
+	}
+
 	// Create User Session in DB
 	session := domain.UserSession{
 		UserID:       user.ID,
@@ -191,6 +209,14 @@ func (s *AuthService) CreateClient(email, orgName, contactPerson, phone, address
 	hashedPassword, err := auth.HashPassword(rawPassword)
 	if err != nil {
 		return nil, err
+	}
+
+	// Check for duplicate phone number if provided
+	if phone != "" {
+		var existingProfile domain.ClientProfile
+		if err := s.Repo.DB.Where("phone = ?", phone).First(&existingProfile).Error; err == nil {
+			return nil, errors.New("phone number already registered. Please use a different number")
+		}
 	}
 
 	var user domain.User
@@ -593,6 +619,14 @@ func (s *AuthService) CreateEmployee(email, firstName, lastName, empID, dept, ph
 	hashedPassword, err := auth.HashPassword(rawPassword)
 	if err != nil {
 		return nil, err
+	}
+
+	// Check for duplicate phone number if provided
+	if phone != "" {
+		var existingProfile domain.EmployeeProfile
+		if err := s.Repo.DB.Where("phone = ?", phone).First(&existingProfile).Error; err == nil {
+			return nil, errors.New("phone number already registered. Please use a different number")
+		}
 	}
 
 	var user domain.User

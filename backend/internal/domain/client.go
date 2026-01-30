@@ -14,7 +14,7 @@ type ClientProfile struct {
 
 	OrganizationName string    `gorm:"type:varchar(255);not null" json:"organization_name"`
 	ContactPerson    string    `gorm:"type:varchar(255)" json:"contact_person"`
-	Phone            string    `gorm:"type:varchar(20)" json:"phone"`
+	Phone            string    `gorm:"type:varchar(20);uniqueIndex" json:"phone"`
 	Address          string    `gorm:"type:text" json:"address"`
 	Industry         string    `gorm:"type:varchar(100)" json:"industry"`
 	VendorID         *uuid.UUID `gorm:"type:uuid" json:"vendor_id"`

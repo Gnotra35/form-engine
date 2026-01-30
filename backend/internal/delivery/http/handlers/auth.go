@@ -75,11 +75,11 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	// Generate CSRF Token
 	csrfToken, _ := utils.GenerateSecureToken(32)
 
-	// Set HTTP-Only Cookies
+	// Set HTTP-Only Cookies with enhanced security
 	isProd := os.Getenv("APP_ENV") == "production"
-	c.SetSameSite(http.SameSiteLaxMode)
-	c.SetCookie("access_token", tokens.AccessToken, 900, "/", "", isProd, true)      // 15 mins
-	c.SetCookie("refresh_token", tokens.RefreshToken, 604800, "/", "", isProd, true) // 7 days
+	c.SetSameSite(http.SameSiteStrictMode) // Strict mode for maximum CSRF protection
+	c.SetCookie("access_token", tokens.AccessToken, 900, "/", "", isProd, true)      // 15 mins, HttpOnly
+	c.SetCookie("refresh_token", tokens.RefreshToken, 604800, "/", "", isProd, true) // 7 days, HttpOnly
 	c.SetCookie("csrf_token", csrfToken, 604800, "/", "", isProd, false)             // Not HttpOnly so JS can read it
 
 	respUser := h.enrichUserResponse(user)
@@ -110,9 +110,9 @@ func (h *AuthHandler) Refresh(c *gin.Context) {
 	// Generate CSRF Token
 	csrfToken, _ := utils.GenerateSecureToken(32)
 
-	// Set New Cookies
+	// Set New Cookies with enhanced security
 	isProd := os.Getenv("APP_ENV") == "production"
-	c.SetSameSite(http.SameSiteLaxMode)
+	c.SetSameSite(http.SameSiteStrictMode) // Strict mode for maximum CSRF protection
 	c.SetCookie("access_token", tokens.AccessToken, 900, "/", "", isProd, true)
 	c.SetCookie("refresh_token", tokens.RefreshToken, 604800, "/", "", isProd, true)
 	c.SetCookie("csrf_token", csrfToken, 604800, "/", "", isProd, false)
@@ -127,7 +127,7 @@ func (h *AuthHandler) Logout(c *gin.Context) {
 	}
 
 	isProd := os.Getenv("APP_ENV") == "production"
-	c.SetSameSite(http.SameSiteLaxMode)
+	c.SetSameSite(http.SameSiteStrictMode) // Strict mode for security
 	c.SetCookie("access_token", "", -1, "/", "", isProd, true)
 	c.SetCookie("refresh_token", "", -1, "/", "", isProd, true)
 	c.JSON(http.StatusOK, gin.H{"message": "Logged out successfully"})

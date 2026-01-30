@@ -31,6 +31,19 @@ func NewPostgresDB() (*PostgresDB, error) {
 
 	log.Println("Connected to PostgreSQL database")
 
+	// Configure connection pool for optimal performance
+	sqlDB, err := db.DB()
+	if err != nil {
+		return nil, fmt.Errorf("failed to get database instance: %w", err)
+	}
+	
+	sqlDB.SetMaxIdleConns(10)                      // Max idle connections in pool
+	sqlDB.SetMaxOpenConns(100)                     // Max open connections
+	sqlDB.SetConnMaxLifetime(3600 * 1000000000)    // 1 hour (in nanoseconds)
+	sqlDB.SetConnMaxIdleTime(600 * 1000000000)     // 10 minutes idle timeout
+	
+	log.Println("Database connection pool configured")
+
 	// Auto Migrate
 	err = db.AutoMigrate(
 		&domain.User{},
@@ -63,6 +76,27 @@ func NewPostgresDB() (*PostgresDB, error) {
 		return nil, fmt.Errorf("failed to migrate database: %w", err)
 	}
 	log.Println("Database migration completed")
+
+	// Create performance indexes
+	log.Println("Creating database indexes for performance...")
+	
+	// Form submissions composite index for common queries
+	db.Exec(`CREATE INDEX IF NOT EXISTS idx_form_submissions_composite 
+		ON form_submissions(form_id, status, submitted_at DESC)`)
+	
+	// Batch items for quick lookups
+	db.Exec(`CREATE INDEX IF NOT EXISTS idx_batch_items_batch_submission 
+		ON batch_items(batch_id, submission_id)`)
+	
+	// User sessions for active session queries
+	db.Exec(`CREATE INDEX IF NOT EXISTS idx_user_sessions_active 
+		ON user_sessions(user_id, is_revoked, expires_at) WHERE is_revoked = false`)
+	
+	// Audit logs for date-range queries
+	db.Exec(`CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp 
+		ON audit_logs(created_at DESC, action, actor_id)`)
+	
+	log.Println("Database indexes created successfully")
 
 	return &PostgresDB{DB: db}, nil
 }

@@ -19,7 +19,7 @@ type EmployeeProfile struct {
 	LastName   string     `gorm:"type:varchar(255);not null" json:"last_name"`
 	EmployeeID string     `gorm:"type:varchar(100)" json:"employee_id"`
 	Department string     `gorm:"type:varchar(100)" json:"department"`
-	Phone      string     `gorm:"type:varchar(20)" json:"phone"`
+	Phone      string     `gorm:"type:varchar(20);uniqueIndex" json:"phone"`
 	Position   string     `gorm:"type:varchar(100)" json:"position"`
 	
 	CreatedAt  time.Time  `json:"created_at"`

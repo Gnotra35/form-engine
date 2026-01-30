@@ -130,6 +130,9 @@ func RBACMiddleware(allowedRoles ...domain.Role) gin.HandlerFunc {
 		// Super Admin checks usually bypass everything, or strictly checked?
 		// User said: "initally super admin will have all the access".
 		if userRole == domain.RoleSuperAdmin {
+			// Log super admin bypass for audit trail (security requirement)
+			log.Printf("[AUDIT] Super Admin bypass: user_id=%v, endpoint=%s, method=%s, ip=%s",
+				userIDStr, c.Request.URL.Path, c.Request.Method, c.ClientIP())
 			c.Next()
 			return
 		}

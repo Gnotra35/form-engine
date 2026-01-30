@@ -49,7 +49,7 @@ api.interceptors.response.use(
 
       try {
         // Attempt to refresh the session
-        await axios.post('http://localhost:8080/api/v1/auth/refresh', {}, { withCredentials: true });
+        await api.post('/auth/refresh', {}, { withCredentials: true });
 
         // If successful, the backend has set new cookies. Retry the original request.
         return api(originalRequest);
