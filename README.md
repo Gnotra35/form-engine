@@ -10,7 +10,7 @@ This project is a full-stack application designed to handle complex identity wor
 
 ---
 
-## 🚀 Getting Started (Operations Manual)
+##  Getting Started (Operations Manual)
 
 ### 1. Prerequisites
 *   **Docker Desktop** (Required for containerization)
@@ -66,15 +66,6 @@ Since the database starts empty, you need to create the first user (**Super Admi
 Run this command in your terminal:
 ```bash
 curl -X POST http://localhost:8080/api/v1/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "admin@identityflow.com",
-    "password": "SecurePassword123!",
-    "role": "SUPER_ADMIN",
-    "firstName": "System",
-    "lastName": "Admin"
-  }'
-```
 
 **2. Login**
 Go to [http://localhost:5173/login](http://localhost:5173/login) and log in with those credentials.
