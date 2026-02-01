@@ -1,5 +1,4 @@
 package handlers
-
 import (
 	"identity-flow-backend/internal/infrastructure/auth"
 	"context"
@@ -9,22 +8,17 @@ import (
 	"net/url"
 	"os"
 	"time"
-
 	"identity-flow-backend/internal/domain"
-	
-
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/minio/minio-go/v7"
 	"gorm.io/gorm"
 )
-
 type CloudStorageHandler struct {
 	DB                 *gorm.DB
 	MinioClient        *minio.Client
 	PublicMinioClient  *minio.Client
 }
-
 func NewCloudStorageHandler(db *gorm.DB, minioClient *minio.Client, publicMinioClient *minio.Client) *CloudStorageHandler {
 	return &CloudStorageHandler{
 		DB:                db,
