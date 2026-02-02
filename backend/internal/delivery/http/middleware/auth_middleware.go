@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"strings"
 
@@ -126,6 +127,7 @@ func RBACMiddleware(allowedRoles ...domain.Role) gin.HandlerFunc {
 		}
 
 		userRole := domain.Role(strings.ToUpper(userRoleStr.(string)))
+		userIDStr := c.GetString("user_id")
 
 		// Super Admin checks usually bypass everything, or strictly checked?
 		// User said: "initally super admin will have all the access".
