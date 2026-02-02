@@ -7,7 +7,7 @@
 
 # Dependencies
 node_modules/
-vendor/
+# /vendor/ # Uncomment if using Go vendoring
 
 # Build Artifacts (Frontend)
 dist/
@@ -20,7 +20,9 @@ tsoa_log.txt
 # Build Artifacts (Backend)
 backend/server
 backend/main
-server
+/server.exe
+/server
+
 IdentifyFlowBackend.exe
 __debug_bin
 
