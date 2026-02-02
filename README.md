@@ -64,17 +64,10 @@ The system is designed to **automatically seed** the first Super Admin user on t
 If you need to register a new user or the seeding was skipped, you can use this `curl` command:
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/auth/register \
-     -H "Content-Type: application/json" \
-     -d '{
-           "email": "admin@example.com",
-           "password": "password123",
-           "first_name": "Initial",
-           "last_name": "Admin",
-           "role": "SUPER_ADMIN"
-         }'
+curl.exe -X POST http://localhost:8080/api/v1/auth/register `
+     -H "Content-Type: application/json" `
+     -d '{\"email\": \"superadmin@identityflow.com\", \"password\": \"123456789!\", \"first_name\": \"Initial\", \"last_name\": \"Admin\", \"role\": \"SUPER_ADMIN\"}'
 ```
-
 ---
 
 ## 🚀 GitHub Upload Instructions
