@@ -54,25 +54,52 @@ You should see 4 services: `backend`, `frontend`, `db`, `minio`.
 
 ## ⚡ Initial Setup (First Login)
 
-Since the database starts empty, you need to create the first user (**Super Admin**).
+The system is designed to **automatically seed** the first Super Admin user on the first startup using values from your `.env` file.
 
-**Option A: Using the Frontend**
-1.  Navigate to [http://localhost:5173/register](http://localhost:5173/register) (if enabled in UI).
-2.  Or use the "Initial Admin Setup" payload below if the UI registration is restricted.
+### Default Credentials (from `.env`)
+*   **Email**: `superadmin@identityflow.com`
+*   **Password**: `123456789!`
 
-**Option B: Using cURL / Postman (Recommended)**
+### Manual Registration (cURL)
+If you need to register a new user or the seeding was skipped, you can use this `curl` command:
 
-**1. Create Super Admin**
-Run this command in your terminal:
 ```bash
 curl -X POST http://localhost:8080/api/v1/auth/register \
-
-**2. Login**
-Go to [http://localhost:5173/login](http://localhost:5173/login) and log in with those credentials.
+     -H "Content-Type: application/json" \
+     -d '{
+           "email": "admin@example.com",
+           "password": "password123",
+           "first_name": "Initial",
+           "last_name": "Admin",
+           "role": "SUPER_ADMIN"
+         }'
+```
 
 ---
 
-## 🛠️ Development & Commands
+## 🚀 GitHub Upload Instructions
+
+If you have cloned this repository and want to push your own changes to a new GitHub repository:
+
+1.  **Initialize Git (if not already)**
+    ```bash
+    git init
+    ```
+2.  **Add your Remote**
+    ```bash
+    git remote add origin <your-new-repo-url>
+    ```
+3.  **Add and Commit**
+    ```bash
+    git add .
+    git commit -m "Initial commit: Form Engine System with Docker support"
+    ```
+4.  **Push to GitHub**
+    ```bash
+    git branch -M main
+    git push -u origin main
+    ```
+
 
 ### Rebuilding Only One Service
 If you change backend code, you just need to rebuild the backend container:
